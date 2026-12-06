@@ -3188,6 +3188,26 @@ local function loadUnitOptions()
 						return not (cfg and cfg.enabled)
 					end,
 				},
+				-- local edit: mute this aura frame while the player is in combat
+				hideInCombat = {
+					order = 2.07,
+					type = "toggle",
+					name = "Hide in combat",
+					desc = "Hides this aura frame while you are in combat.",
+					hidden = hideWithoutContainers,
+					width = "full",
+					get = function(info)
+						local cfg = getAuraFrameConfig(info[2], info[#(info) - 3], frameIndex)
+						return cfg and cfg.hideInCombat or false
+					end,
+					set = function(info, value)
+						setAuraFrameValue(info[2], info[#(info) - 3], frameIndex, "hideInCombat", value or nil)
+					end,
+					disabled = function(info)
+						local cfg = getAuraFrameConfig(info[2], info[#(info) - 3], frameIndex)
+						return not (cfg and cfg.enabled)
+					end,
+				},
 				sortMethod = {
 					order = 2.1,
 					type = "select",

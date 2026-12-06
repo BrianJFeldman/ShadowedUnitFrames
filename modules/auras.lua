@@ -1383,10 +1383,14 @@ function Auras:UpdateContainerCandidateFilters(frame)
 	local assist = frame.unitSUF and resolveAssist(frame.unitSUF) or false
 	frame.auras.sectionsAssist = assist
 	local hasGatedSections = false
+	local unitConfig = frame.unitType and ShadowUF.db.profile.units[frame.unitType]
 
 	for _, auraType in ipairs(AURA_TYPES) do
 		for i = 1, 6 do
 			local group = frame.auras[auraType .. i]
+			-- local edit: "Hide in combat" frames mute every section while the player is in combat
+			local typeConfig = unitConfig and unitConfig.auras and unitConfig.auras[auraType]
+			local combatMuted = Auras.playerInCombat and typeConfig and typeConfig[i] and typeConfig[i].hideInCombat
 			if( group and group.container and group.containerSections ) then
 				-- "Show only" customs own their spells wherever they sit, every other section cedes them and between customs the first one wins
 				local allCustomSpells
@@ -1444,6 +1448,9 @@ function Auras:UpdateContainerCandidateFilters(frame)
 							filters = MUTE_CANDIDATES
 						end
 					end
+					if( combatMuted ) then
+						filters = MUTE_CANDIDATES
+					end
 					pcall(group.container.SetAuraGroupCandidateFilters, group.container, "section" .. index, filters)
 
 					if( custom and custom.mode ~= "exclude" and custom.spells ) then
@@ -1459,6 +1466,27 @@ function Auras:UpdateContainerCandidateFilters(frame)
 
 	frame.auras.hasReactionGatedSections = hasGatedSections
 end
+
+-- local edit: flip "Hide in combat" aura frames on combat start/end, candidate filters are mutable in combat
+local combatWatcher = CreateFrame("Frame")
+combatWatcher:RegisterEvent("PLAYER_REGEN_DISABLED")
+combatWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+combatWatcher:SetScript("OnEvent", function(_, event)
+	Auras.playerInCombat = (event == "PLAYER_REGEN_DISABLED")
+	for frame in pairs(ShadowUF.Units.frameList) do
+		if( frame.auras and frame.visibility and frame.visibility.auras ) then
+			Auras:UpdateContainerCandidateFilters(frame)
+			for _, auraType in ipairs(AURA_TYPES) do
+				for i = 1, 6 do
+					local group = frame.auras[auraType .. i]
+					if( group and group.container ) then
+						pcall(group.container.UpdateAllAuras, group.container)
+					end
+				end
+			end
+		end
+	end
+end)
 
 -- Crossing the area of interest boundary swaps the forwarded aura payload, so UNIT_AURA fires exactly when the filters start (or stop) misbehaving
 function Auras:CheckUnitReachable(frame)
