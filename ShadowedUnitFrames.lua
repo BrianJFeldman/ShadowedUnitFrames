@@ -240,7 +240,8 @@ function ShadowUF:CheckUpgrade()
 	local revision = self.db.profile.revision or self.dbRevision
 
 	-- Drop "only show if missing" from spells that aren't whitelisted (absence needs a point query)
-	if( C_Secrets and C_Secrets.GetSpellAuraSecrecy and Enum.SecrecyLevel and self.db.profile.auraIndicators ) then
+	-- local edit: kept on Forever, the missing pass skips secret spells only while auras are secret (combat)
+	if( not self.isForever and C_Secrets and C_Secrets.GetSpellAuraSecrecy and Enum.SecrecyLevel and self.db.profile.auraIndicators ) then
 		local missing = self.db.profile.auraIndicators.missing
 		local auras = self.db.profile.auraIndicators.auras
 		if( missing ) then

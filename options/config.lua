@@ -8599,6 +8599,8 @@ local function loadAuraIndicatorsOptions()
 				hidden = function(info)
 					local aura = auraMap[info[#(info) - 1]]
 					if( not aura or ShadowUF.db.profile.auraIndicators.missing[aura] ) then return false end
+					-- local edit: on Forever the missing check works out of combat for any spell
+					if( ShadowUF.isForever ) then return false end
 					if( not (C_Secrets and C_Secrets.GetSpellAuraSecrecy and Enum.SecrecyLevel) ) then return false end
 					local ok, secrecy = pcall(C_Secrets.GetSpellAuraSecrecy, tonumber(aura) or aura)
 					return ok and secrecy ~= Enum.SecrecyLevel.NeverSecret

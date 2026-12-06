@@ -439,6 +439,24 @@ end
 
 local auraList = {}
 
+-- local edit: single and group versions of a buff satisfy each other for "only show if missing"
+local groupBuffs = {
+	["Power Word: Fortitude"] = "Prayer of Fortitude",
+	["Prayer of Fortitude"] = "Power Word: Fortitude",
+	["Divine Spirit"] = "Prayer of Spirit",
+	["Prayer of Spirit"] = "Divine Spirit",
+	["Arcane Intellect"] = "Arcane Brilliance",
+	["Arcane Brilliance"] = "Arcane Intellect",
+	["Mark of the Wild"] = "Gift of the Wild",
+	["Gift of the Wild"] = "Mark of the Wild",
+}
+
+local function isNeverSecret(key)
+	if( not (C_Secrets and C_Secrets.GetSpellAuraSecrecy and Enum.SecrecyLevel) ) then return true end
+	local ok, secrecy = pcall(C_Secrets.GetSpellAuraSecrecy, tonumber(key) or key)
+	return ok and secrecy == Enum.SecrecyLevel.NeverSecret
+end
+
 local function aurasAreSecret()
 	local auras = ShadowUF.modules.auras
 	return auras and auras.AurasAreSecret and auras.AurasAreSecret() or false
@@ -1032,8 +1050,14 @@ function Indicators:UpdateAuras(frame)
 		self:UpdateIndicators(frame)
 		return
 	end
+	local secret = aurasAreSecret()
 	for name in pairs(ShadowUF.db.profile.auraIndicators.missing) do
-		if( not auraList[name] and self.auraConfig[name] ) then
+		local spellName = C_Spell.GetSpellName(tonumber(name) or 0) or name
+		-- local edit: any rank or the group version counts as present
+		local present = auraList[name] or auraList[spellName] or auraList[groupBuffs[spellName] or ""]
+		if( secret and not isNeverSecret(name) ) then
+			-- local edit: in combat a secret buff can't be seen, so don't guess that it's missing
+		elseif( not present and self.auraConfig[name] ) then
 			local aura = self.auraConfig[name]
 			local indicator = frame.auraIndicators[aura.indicator]
 			if( indicator and indicator.enabled and aura.priority > indicator.priority and not ShadowUF.db.profile.auraIndicators.disabled[playerClass][name] ) then
