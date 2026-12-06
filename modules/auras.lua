@@ -2459,11 +2459,8 @@ local RAID_BUFF_NAMES = {
 	"Blessing of Might", "Blessing of Wisdom", "Blessing of Kings", "Blessing of Salvation", "Blessing of Light", "Blessing of Sanctuary",
 	"Greater Blessing of Might", "Greater Blessing of Wisdom", "Greater Blessing of Kings", "Greater Blessing of Salvation", "Greater Blessing of Light", "Greater Blessing of Sanctuary",
 	-- Food and flasks
-	"Well Fed", "Flask of the Titans", "Flask of Distilled Wisdom", "Flask of Supreme Power", "Flask of Chromatic Resistance", "Flask of Petrification",
-	-- World buffs
-	"Rallying Cry of the Dragonslayer", "Spirit of Zandalar", "Songflower Serenade", "Warchief's Blessing", "Mol'dar's Moxie", "Fengus' Ferocity", "Slip'kik's Savvy",
-	"Sayge's Dark Fortune of Agility", "Sayge's Dark Fortune of Armor", "Sayge's Dark Fortune of Damage", "Sayge's Dark Fortune of Intelligence",
-	"Sayge's Dark Fortune of Resistance", "Sayge's Dark Fortune of Spirit", "Sayge's Dark Fortune of Stamina", "Sayge's Dark Fortune of Strength",
+	"Well Fed", "Flask of the Titans", "Flask of Distilled Wisdom", "Flask of Supreme Power", "Flask of Chromatic Resistance",
+	-- No world buffs, Forever doesn't allow them in raids
 }
 
 SLASH_SUFRAIDBUFFS1 = "/sufraidbuffs"
