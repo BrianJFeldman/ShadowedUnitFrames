@@ -2445,3 +2445,70 @@ function Auras:Update(frame)
 	-- Update Boss Debuffs
 	self:UpdateBossDebuffs(frame)
 end
+
+-- local edit: /sufraidbuffs builds the "Raid Buffs" (show only) and "Other Buffs" (hide) custom filters from buff names,
+-- every rank resolved by scanning spell IDs, then puts them on target buffs 1 (above, hidden in combat) and buffs 2 (below)
+local RAID_BUFF_NAMES = {
+	-- Priest
+	"Power Word: Fortitude", "Prayer of Fortitude", "Divine Spirit", "Prayer of Spirit", "Shadow Protection", "Prayer of Shadow Protection",
+	-- Mage
+	"Arcane Intellect", "Arcane Brilliance",
+	-- Druid
+	"Mark of the Wild", "Gift of the Wild", "Thorns",
+	-- Paladin
+	"Blessing of Might", "Blessing of Wisdom", "Blessing of Kings", "Blessing of Salvation", "Blessing of Light", "Blessing of Sanctuary",
+	"Greater Blessing of Might", "Greater Blessing of Wisdom", "Greater Blessing of Kings", "Greater Blessing of Salvation", "Greater Blessing of Light", "Greater Blessing of Sanctuary",
+	-- Food and flasks
+	"Well Fed", "Flask of the Titans", "Flask of Distilled Wisdom", "Flask of Supreme Power", "Flask of Chromatic Resistance", "Flask of Petrification",
+	-- World buffs
+	"Rallying Cry of the Dragonslayer", "Spirit of Zandalar", "Songflower Serenade", "Warchief's Blessing", "Mol'dar's Moxie", "Fengus' Ferocity", "Slip'kik's Savvy",
+	"Sayge's Dark Fortune of Agility", "Sayge's Dark Fortune of Armor", "Sayge's Dark Fortune of Damage", "Sayge's Dark Fortune of Intelligence",
+	"Sayge's Dark Fortune of Resistance", "Sayge's Dark Fortune of Spirit", "Sayge's Dark Fortune of Stamina", "Sayge's Dark Fortune of Strength",
+}
+
+SLASH_SUFRAIDBUFFS1 = "/sufraidbuffs"
+SlashCmdList["SUFRAIDBUFFS"] = function()
+	if( InCombatLockdown() ) then
+		ShadowUF:Print("Leave combat first.")
+		return
+	end
+
+	local wanted = {}
+	for _, name in ipairs(RAID_BUFF_NAMES) do wanted[name] = true end
+
+	local spells, found = {}, {}
+	for spellID = 1, 100000 do
+		local name = C_Spell.GetSpellName(spellID)
+		if( name and wanted[name] ) then
+			spells[spellID] = true
+			found[name] = true
+		end
+	end
+
+	local profile = ShadowUF.db.profile
+	profile.customFilters = profile.customFilters or {}
+	profile.customFilters["Raid Buffs"] = { mode = "include", spells = spells }
+	profile.customFilters["Other Buffs"] = { mode = "exclude", spells = CopyTable(spells) }
+
+	local buffs = profile.units.target.auras and profile.units.target.auras.buffs
+	if( buffs and buffs[1] ) then
+		buffs[1].filter = "CUSTOM:Raid Buffs"
+		buffs[1].hideInCombat = true
+	end
+	if( buffs and buffs[2] ) then
+		buffs[2].filter = "CUSTOM:Other Buffs"
+	end
+
+	local missing = {}
+	for _, name in ipairs(RAID_BUFF_NAMES) do
+		if( not found[name] ) then table.insert(missing, name) end
+	end
+	local count = 0
+	for _ in pairs(spells) do count = count + 1 end
+	ShadowUF:Print(string.format("Raid Buffs filter built with %d spell IDs.", count))
+	if( #missing > 0 ) then
+		ShadowUF:Print("Not found: " .. table.concat(missing, ", "))
+	end
+
+	ShadowUF.Layout:Reload()
+end

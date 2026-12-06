@@ -1050,12 +1050,17 @@ function Indicators:UpdateAuras(frame)
 		self:UpdateIndicators(frame)
 		return
 	end
+	-- local edit: Spirit buffs are only flagged missing on classes that use mana
+	local _, unitClass = UnitClass(frame.unitSUF)
+	local noMana = unitClass == "WARRIOR" or unitClass == "ROGUE" or unitClass == "DEATHKNIGHT"
 	local secret = aurasAreSecret()
 	for name in pairs(ShadowUF.db.profile.auraIndicators.missing) do
 		local spellName = C_Spell.GetSpellName(tonumber(name) or 0) or name
 		-- local edit: any rank or the group version counts as present
 		local present = auraList[name] or auraList[spellName] or auraList[groupBuffs[spellName] or ""]
-		if( secret and not isNeverSecret(name) ) then
+		if( noMana and (spellName == "Divine Spirit" or spellName == "Prayer of Spirit") ) then
+			-- skip, warriors and rogues have no use for Spirit
+		elseif( secret and not isNeverSecret(name) ) then
 			-- local edit: in combat a secret buff can't be seen, so don't guess that it's missing
 		elseif( not present and self.auraConfig[name] ) then
 			local aura = self.auraConfig[name]
